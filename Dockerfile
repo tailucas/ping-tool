@@ -1,4 +1,6 @@
-FROM tailucas/base-app:latest
+# The base image is pinned in .base-app-tag; a local build defaults to :latest.
+ARG BASE_TAG=latest
+FROM ghcr.io/tailucas/base-app:${BASE_TAG}
 # for system/site packages
 USER root
 # generate correct locales

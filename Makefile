@@ -13,6 +13,8 @@ ENCODING := UTF-8
 LANG := en_ZA.UTF-8
 LANGUAGE := en_ZA
 LC_ALL := en_ZA.UTF-8
+# the base image is pinned in .base-app-tag so builds are reproducible
+BASE_TAG ?= $(shell cat .base-app-tag)
 
 # Ownership of the container's ./data/ volume. Override per invocation, e.g.
 # `make datadir USER_ID=1000 GROUP_ID=1000`.
@@ -139,7 +141,7 @@ docker: docker-compose.yml ## Generate docker-compose.yml (alias)
 
 build: docker-compose.yml ## Build the application container image
 	@docker -v
-	docker compose build --progress plain
+	docker compose build --progress plain --build-arg BASE_TAG=$(BASE_TAG)
 
 push: build ## Push the built image to Docker Hub
 	@docker compose images

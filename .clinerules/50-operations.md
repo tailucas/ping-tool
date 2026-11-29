@@ -102,6 +102,18 @@ removal (`journalctl -u ping-tool` still shows it).
 Do not restart the service to "test" a change; use the throwaway instance recipe in
 `40-validation.md`.
 
+## Base image pinning
+
+`Dockerfile` reads `FROM ghcr.io/tailucas/base-app:${BASE_TAG}` with
+`ARG BASE_TAG=latest`; `make build` passes the tag from the committed
+`.base-app-tag`, so a build records which base image it used and a bad one is
+rolled back by restoring that line. The base publishes `:latest` plus an
+immutable `:<commit sha>` to GHCR and the package is public, so no registry
+credential is needed — Docker Hub is no longer used for the base image.
+
+This repo has no CI workflow: bumping `.base-app-tag` and running
+`make build`/`make push` is the deliberate act that takes a new base.
+
 ## Package downloads (uv) on the SBC
 
 `uv` for `armv6l` is a **statically linked musl** binary, so it uses musl's stub
