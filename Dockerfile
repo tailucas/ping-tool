@@ -11,11 +11,17 @@ ENV LANGUAGE ${LANGUAGE}
 ARG LC_ALL
 ENV LC_ALL ${LC_ALL}
 ARG ENCODING
-RUN localedef -i ${LANGUAGE} -c -f ${ENCODING} -A /usr/share/locale/locale.alias ${LANG}
+# Ubuntu's locales package no longer ships /usr/share/locale/locale.alias (dpkg
+# says no package owns it), so passing -A failed the build; the alias file is
+# optional to localedef.
+RUN localedef -i ${LANGUAGE} -c -f ${ENCODING} ${LANG}
 # system setup
+# `icmplib` is resolved from a git URL (see pyproject.toml), so uv needs git.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        html-xml-utils
+        git \
+        html-xml-utils \
+    && rm -rf /var/lib/apt/lists/*
 # cron jobs
 RUN rm -f ./config/cron/base_job
 # apply override
